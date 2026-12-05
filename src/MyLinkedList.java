@@ -50,10 +50,18 @@ public class MyLinkedList<T> {
     }
 
     public boolean contains(T data) {
+
         Node<T> current = head;
 
         while (current != null) {
-            if (current.data.equals(data)) {
+
+            if (current.data == null) {
+
+                if (data == null) {
+                    return true;
+                }
+
+            } else if (current.data.equals(data)) {
                 return true;
             }
 

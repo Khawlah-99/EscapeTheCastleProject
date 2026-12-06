@@ -22,8 +22,7 @@ public class CastleGame {
         try {
             loader = new CastleLoader(castleFile);
         } catch (RuntimeException e) {
-            throw new InvalidCastleFileException(
-                    "Invalid castle file: " + e.getMessage());
+            throw new InvalidCastleFileException("Invalid castle file: " + e.getMessage());
         }
 
         this.playerName = playerName;
@@ -33,8 +32,7 @@ public class CastleGame {
         if (currentRoom == null || loader.getExitRoom() == null
                 || moves <= 0 || loader.getMissions().isEmpty()) {
 
-            throw new InvalidCastleFileException(
-                    "Missing start, exit, missions or valid move budget.");
+            throw new InvalidCastleFileException("Missing start, exit, missions or valid move budget.");
         }
 
         missions = new Mission[loader.getMissions().size()];
@@ -87,9 +85,7 @@ public class CastleGame {
             }
         }
 
-        throw new InvalidActionException(
-                name + " is not connected to "
-                        + currentRoom.getName() + ".");
+        throw new InvalidActionException(name + " is not connected to " + currentRoom.getName() + ".");
     }
 
     // Find an item in the inventory
@@ -120,22 +116,20 @@ public class CastleGame {
         Room next = c.getOtherRoom(currentRoom);
         Mission active = activeMission();
 
-        boolean matches = active != null
-                && active.getType().equals("REACH")
-                && active.getTarget().equals(roomName);
+        boolean matches = active != null && active.getType().equals("REACH") && active.getTarget().equals(roomName);
 
-        if (next == loader.getExitRoom()
-                && !(matches
-                && currentMissionIndex == missions.length - 1)) {
+        if (next == loader.getExitRoom() && !(matches && currentMissionIndex == missions.length - 1)) {
 
-            throw new InvalidActionException(
-                    "Complete earlier missions first.");
+            throw new InvalidActionException("Complete earlier missions first.");
         }
 
-        Mission completed = matches ? active : null;
+        Mission completed = null;
 
-        history.push(new Action(
-                "MOVE", currentRoom, null, null, completed));
+        if (matches) {
+            completed = active;
+        }
+
+        history.push(new Action("MOVE", currentRoom, null, null, completed));
 
         currentRoom = next;
 
@@ -157,16 +151,14 @@ public class CastleGame {
         Item item = currentRoom.findItem(itemId);
 
         if (item == null) {
-            throw new InvalidActionException(
-                    "Item is not in this room.");
+            throw new InvalidActionException("Item is not in this room.");
         }
 
         Mission target = null;
 
         for (Mission m : missions) {
 
-            if (m.getType().equals("COLLECT")
-                    && m.getTarget().equals(itemId)) {
+            if (m.getType().equals("COLLECT") && m.getTarget().equals(itemId)) {
 
                 target = m;
                 break;
@@ -175,8 +167,7 @@ public class CastleGame {
 
         if (target != null && target != activeMission()) {
 
-            throw new InvalidActionException(
-                    "Current mission: " + activeMission());
+            throw new InvalidActionException("Current mission: " + activeMission());
         }
 
         currentRoom.removeItem(item);
@@ -187,8 +178,7 @@ public class CastleGame {
 
         complete(target);
 
-        history.push(new Action(
-                "COLLECT", currentRoom, item, null, target));
+        history.push(new Action("COLLECT", currentRoom, item, null, target));
 
         moves--;
     }
@@ -202,28 +192,24 @@ public class CastleGame {
         int index = inventoryIndex(itemId);
 
         if (index == -1) {
-            throw new InvalidActionException(
-                    "You do not have item " + itemId + ".");
+            throw new InvalidActionException("You do not have item " + itemId + ".");
         }
 
         Connection c = connectionTo(roomName);
 
         if (!c.isLocked()) {
-            throw new InvalidActionException(
-                    "Door is already unlocked.");
+            throw new InvalidActionException("Door is already unlocked.");
         }
 
         if (!itemId.equals(c.getRequiredItemId())) {
-            throw new InvalidActionException(
-                    "Wrong item for this door.");
+            throw new InvalidActionException("Wrong item for this door.");
         }
 
         Item item = inventory.remove(index);
 
         c.unlock();
 
-        history.push(new Action(
-                "UNLOCK", currentRoom, item, c, null));
+        history.push(new Action("UNLOCK", currentRoom, item, c, null));
 
         moves--;
     }
@@ -299,45 +285,43 @@ public class CastleGame {
                 status = "Pending";
             }
 
-            System.out.println(status + ": "
-                    + missions[i].getType() + " "
-                    + missions[i].getTarget());
+            System.out.println(status + ": " + missions[i].getType() + " " + missions[i].getTarget());
         }
     }
 
     // Display the current game status
     public void showStatus() {
 
-        System.out.println("Location: "
-                + currentRoom.getName());
+        System.out.println("Location: " + currentRoom.getName());
 
         System.out.println("Moves remaining: " + moves);
 
         showInventory();
 
-        System.out.println("Current mission: "
-                + activeMission());
+        System.out.println("Current mission: " + activeMission());
 
         System.out.println("Connected rooms:");
 
-        MyLinkedList<Connection> list =
-                currentRoom.getConnections();
+        MyLinkedList<Connection> list = currentRoom.getConnections();
 
         for (int i = 0; i < list.size(); i++) {
 
             Connection c = list.get(i);
 
-            System.out.println(" - "
-                    + c.getOtherRoom(currentRoom).getName()
-                    + (c.isLocked() ? " [LOCKED]" : ""));
+            System.out.print(" - " + c.getOtherRoom(currentRoom).getName());
+
+            if (c.isLocked()) {
+                System.out.print(" [LOCKED]");
+            }
+
+            System.out.println();
         }
 
         System.out.println("Items in room:");
 
         for (int i = 0; i < currentRoom.getItems().size(); i++) {
 
-            System.out.println(" - "
-                    + currentRoom.getItems().get(i));
+            System.out.println(" - " + currentRoom.getItems().get(i));
         }
     }
 
@@ -394,9 +378,6 @@ public class CastleGame {
 
     public void showLoaded() {
 
-        System.out.println("Castle loaded successfully: "
-                + loader.getRooms().size() + " rooms, "
-                + loader.getItems().size() + " items, "
-                + missions.length + " missions.");
+        System.out.println("Castle loaded successfully: " + loader.getRooms().size() + " rooms, " + loader.getItems().size() + " items, " + missions.length + " missions.");
     }
 }

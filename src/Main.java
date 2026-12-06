@@ -42,8 +42,7 @@ public class Main {
                     System.out.print("Enter player name> ");
                     String name = input.nextLine().trim();
 
-                    CastleGame game =
-                            new CastleGame(new File(file), name);
+                    CastleGame game = new CastleGame(new File(file), name);
 
                     game.showLoaded();
 
@@ -56,17 +55,14 @@ public class Main {
 
             } else {
 
-                System.out.println(
-                        "Invalid choice. Please enter a number from 1 to 3.");
+                System.out.println("Invalid choice. Please enter a number from 1 to 3.");
             }
         }
 
         input.close();
     }
 
-    private static void play(Scanner input,
-                             CastleGame game,
-                             Leaderboard leaderboard) {
+    private static void play(Scanner input, CastleGame game, Leaderboard leaderboard) {
 
         while (!game.isWon() && !game.isLost()) {
 
@@ -90,64 +86,44 @@ public class Main {
 
             try {
 
-                switch (choice) {
+                if (choice.equals("1")) {
 
-                    case "1":
+                    System.out.print("Move to> ");
+                    game.move(input.nextLine().trim());
 
-                        System.out.print("Move to> ");
+                } else if (choice.equals("2")) {
 
-                        game.move(input.nextLine().trim());
+                    System.out.print("Collect item> ");
+                    game.collect(input.nextLine().trim());
 
-                        break;
+                } else if (choice.equals("3")) {
 
-                    case "2":
+                    System.out.print("Use item> ");
+                    String id = input.nextLine().trim();
 
-                        System.out.print("Collect item> ");
+                    System.out.print("Door to> ");
+                    game.useItem(id, input.nextLine().trim());
 
-                        game.collect(input.nextLine().trim());
+                } else if (choice.equals("4")) {
 
-                        break;
+                    game.undo();
 
-                    case "3":
+                } else if (choice.equals("5")) {
 
-                        System.out.print("Use item> ");
+                    game.showInventory();
 
-                        String id = input.nextLine().trim();
+                } else if (choice.equals("6")) {
 
-                        System.out.print("Door to> ");
+                    game.showMissions();
 
-                        game.useItem(id, input.nextLine().trim());
+                } else if (choice.equals("7")) {
 
-                        break;
+                    System.out.println("Game ended.");
+                    return;
 
-                    case "4":
+                } else {
 
-                        game.undo();
-
-                        break;
-
-                    case "5":
-
-                        game.showInventory();
-
-                        break;
-
-                    case "6":
-
-                        game.showMissions();
-
-                        break;
-
-                    case "7":
-
-                        System.out.println("Game ended.");
-
-                        return;
-
-                    default:
-
-                        System.out.println(
-                                "Invalid choice. Please enter a number from 1 to 7.");
+                    System.out.println("Invalid choice. Please enter a number from 1 to 7.");
                 }
 
             } catch (InvalidActionException e) {
@@ -158,23 +134,17 @@ public class Main {
 
         if (game.isWon()) {
 
-            System.out.println(
-                    "Congratulations! You escaped the castle.");
+            System.out.println("Congratulations! You escaped the castle.");
 
-            System.out.println("Missions completed: "
-                    + game.getCompletedMissions() + "/"
-                    + game.getMissionCount());
+            System.out.println("Missions completed: " + game.getCompletedMissions() + "/" + game.getMissionCount());
 
-            System.out.println("Actions used: "
-                    + game.getActionsUsed());
+            System.out.println("Actions used: " + game.getActionsUsed());
 
-            System.out.println("Moves remaining: "
-                    + game.getMovesRemaining());
+            System.out.println("Moves remaining: " + game.getMovesRemaining());
 
             System.out.println("Score: " + game.getScore());
 
-            leaderboard.addScore(
-                    game.getPlayerName(), game.getScore());
+            leaderboard.addScore(game.getPlayerName(), game.getScore());
 
         } else {
 

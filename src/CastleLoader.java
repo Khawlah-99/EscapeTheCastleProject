@@ -21,13 +21,11 @@ public class CastleLoader {
         loadFile(castleFile);
 
         if (startRoom == null) {
-            throw new InvalidCastleFileException(
-                    "Missing or invalid START room.");
+            throw new InvalidCastleFileException("Missing or invalid START room.");
         }
 
         if (exitRoom == null) {
-            throw new InvalidCastleFileException(
-                    "Missing or invalid EXIT room.");
+            throw new InvalidCastleFileException("Missing or invalid EXIT room.");
         }
 
         if (missions.isEmpty()) {
@@ -36,8 +34,7 @@ public class CastleLoader {
         }
 
         if (moves <= 0) {
-            throw new InvalidCastleFileException(
-                    "Missing or invalid move budget.");
+            throw new InvalidCastleFileException("Missing or invalid move budget.");
         }
 
         validateCastle();
@@ -72,9 +69,7 @@ public class CastleLoader {
             }
 
         } catch (IOException e) {
-            throw new InvalidCastleFileException(
-                    "Could not read castle file."
-            );
+            throw new InvalidCastleFileException("Could not read castle file.");
         }
     }
 
@@ -96,18 +91,14 @@ public class CastleLoader {
 
         else if (parts[0].equals("CONNECT")) {
             if (parts.length != 3 && parts.length != 4) {
-                throw new InvalidCastleFileException(
-                        "Invalid CONNECT line."
-                );
+                throw new InvalidCastleFileException("Invalid CONNECT line.");
             }
 
             Room roomA = findRoom(parts[1]);
             Room roomB = findRoom(parts[2]);
 
             if (roomA == null || roomB == null) {
-                throw new InvalidCastleFileException(
-                        "Connection refers to an unknown room."
-                );
+                throw new InvalidCastleFileException("Connection refers to an unknown room.");
             }
 
             Connection connection;
@@ -127,20 +118,17 @@ public class CastleLoader {
         else if (parts[0].equals("ITEM")) {
 
             if (parts.length != 4) {
-                throw new InvalidCastleFileException(
-                        "Invalid ITEM line.");
+                throw new InvalidCastleFileException("Invalid ITEM line.");
             }
 
             if (findItem(parts[1]) != null) {
-                throw new InvalidCastleFileException(
-                        "Duplicate item ID: " + parts[1]);
+                throw new InvalidCastleFileException("Duplicate item ID: " + parts[1]);
             }
 
             Room location = findRoom(parts[3]);
 
             if (location == null) {
-                throw new InvalidCastleFileException(
-                        "Item refers to an unknown room.");
+                throw new InvalidCastleFileException("Item refers to an unknown room.");
             }
 
             Item item = new Item(
@@ -153,15 +141,13 @@ public class CastleLoader {
         else if (parts[0].equals("MISSION")) {
 
             if (parts.length != 3) {
-                throw new InvalidCastleFileException(
-                        "Invalid MISSION line.");
+                throw new InvalidCastleFileException("Invalid MISSION line.");
             }
 
             if (!parts[1].equals("COLLECT")
                     && !parts[1].equals("REACH")) {
 
-                throw new InvalidCastleFileException(
-                        "Invalid mission type.");
+                throw new InvalidCastleFileException("Invalid mission type.");
             }
 
             missions.add(new Mission(parts[1], parts[2]));
@@ -170,15 +156,13 @@ public class CastleLoader {
         else if (parts[0].equals("START")) {
 
             if (parts.length != 2) {
-                throw new InvalidCastleFileException(
-                        "Invalid START line.");
+                throw new InvalidCastleFileException("Invalid START line.");
             }
 
             startRoom = findRoom(parts[1]);
 
             if (startRoom == null) {
-                throw new InvalidCastleFileException(
-                        "Unknown START room.");
+                throw new InvalidCastleFileException("Unknown START room.");
             }
         }
 
@@ -202,15 +186,13 @@ public class CastleLoader {
         else if (parts[0].equals("EXIT")) {
 
             if (parts.length != 2) {
-                throw new InvalidCastleFileException(
-                        "Invalid EXIT line.");
+                throw new InvalidCastleFileException("Invalid EXIT line.");
             }
 
             exitRoom = findRoom(parts[1]);
 
             if (exitRoom == null) {
-                throw new InvalidCastleFileException(
-                        "Unknown EXIT room.");
+                throw new InvalidCastleFileException("Unknown EXIT room.");
             }
         }
 
@@ -261,8 +243,7 @@ public class CastleLoader {
                 if (connection.isLocked()
                         && findItem(connection.getRequiredItemId()) == null) {
 
-                    throw new InvalidCastleFileException(
-                            "Door requires an unknown item.");
+                    throw new InvalidCastleFileException("Door requires an unknown item.");
                 }
             }
         }
@@ -275,15 +256,13 @@ public class CastleLoader {
             if (mission.getType().equals("COLLECT")) {
 
                 if (findItem(mission.getTarget()) == null) {
-                    throw new InvalidCastleFileException(
-                            "Mission refers to an unknown item.");
+                    throw new InvalidCastleFileException("Mission refers to an unknown item.");
                 }
 
             } else if (mission.getType().equals("REACH")) {
 
                 if (findRoom(mission.getTarget()) == null) {
-                    throw new InvalidCastleFileException(
-                            "Mission refers to an unknown room.");
+                    throw new InvalidCastleFileException("Mission refers to an unknown room.");
                 }
             }
         }
@@ -294,8 +273,7 @@ public class CastleLoader {
         if (!lastMission.getType().equals("REACH")
                 || !lastMission.getTarget().equals(exitRoom.getName())) {
 
-            throw new InvalidCastleFileException(
-                    "The final mission must reach the exit room.");
+            throw new InvalidCastleFileException("The final mission must reach the exit room.");
         }
     }
 

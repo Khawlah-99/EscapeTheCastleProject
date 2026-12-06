@@ -17,8 +17,13 @@ public class PlayerScore implements Comparable<PlayerScore> {
     }
 
     public int compareTo(PlayerScore other) {
-        if (score != other.score) {
-            return Integer.compare(other.score, score);
+
+        if (score > other.score) {
+            return -1;
+        }
+
+        if (score < other.score) {
+            return 1;
         }
 
         return name.compareTo(other.name);

@@ -1,0 +1,5 @@
+ROOM, Entrance
+CONNECT, Entrance, UnknownRoom
+START, Entrance
+MOVES, 25
+EXIT, Entrance
